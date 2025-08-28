@@ -8,9 +8,7 @@ import unittest
 from libs.sandbox_utils import overlay
 
 
-class TestMirrorOverlay(unittest.TestCase):
-    """Unit test for the overlay logic."""
-
+class MirrorSetup(unittest.TestCase):
     def setUp(self):
         # Setup a base directory with the following structure:
         # base_directory/
@@ -32,16 +30,28 @@ class TestMirrorOverlay(unittest.TestCase):
 
         # Build a sample directory structure in base_dir.
         # Create some files at the root.
-        with open(os.path.join(self.base_dir, "a.txt"), "w", encoding="utf-8") as f:
+        with open(
+            os.path.join(self.base_dir, "a.txt"), "w", encoding="utf-8"
+        ) as f:
             f.write("Content of a.txt")
-        with open(os.path.join(self.base_dir, "b.txt"), "w", encoding="utf-8") as f:
+        with open(
+            os.path.join(self.base_dir, "b.txt"), "w", encoding="utf-8"
+        ) as f:
             f.write("Content of b.txt")
 
         # Create a directory "subdir" with files.
         os.makedirs(os.path.join(self.base_dir, "subdir"))
-        with open(os.path.join(self.base_dir, "subdir", "c.txt"), "w", encoding="utf-8") as f:
+        with open(
+            os.path.join(self.base_dir, "subdir", "c.txt"),
+            "w",
+            encoding="utf-8",
+        ) as f:
             f.write("Content of c.txt")
-        with open(os.path.join(self.base_dir, "subdir", "d.txt"), "w", encoding="utf-8") as f:
+        with open(
+            os.path.join(self.base_dir, "subdir", "d.txt"),
+            "w",
+            encoding="utf-8",
+        ) as f:
             f.write("Content of d.txt")
 
         # Create the nested directory "sub1/sub2".
@@ -67,13 +77,21 @@ class TestMirrorOverlay(unittest.TestCase):
         ) as f:
             f.write("Content of sibling.txt")
         # Create another file in sub1 (outside the sub2 directory).
-        with open(os.path.join(self.base_dir, "sub1", "another.txt"), "w", encoding="utf-8") as f:
+        with open(
+            os.path.join(self.base_dir, "sub1", "another.txt"),
+            "w",
+            encoding="utf-8",
+        ) as f:
             f.write("Content of another.txt")
 
     def tearDown(self):
         shutil.rmtree(self.base_dir)
         if os.path.exists(self.overlay_dir):
             shutil.rmtree(self.overlay_dir)
+
+
+class TestMirrorOverlay(MirrorSetup):
+    """Unit test for the overlay logic."""
 
     def test_mirror_overlay_one_target(self):
         """Test the overlay creation logic."""
@@ -93,21 +111,34 @@ class TestMirrorOverlay(unittest.TestCase):
 
         # "subdir" should be entirely symlinked.
         subdir_link = os.path.join(self.overlay_dir, "subdir")
-        self.assertTrue(os.path.islink(subdir_link), "subdir should be a symlink.")
+        self.assertTrue(
+            os.path.islink(subdir_link), "subdir should be a symlink."
+        )
 
         # "sub1" should be a real directory since it's on the path to the target.
         sub1_dir = os.path.join(self.overlay_dir, "sub1")
-        self.assertFalse(os.path.islink(sub1_dir), "sub1 should be a real directory.")
-        self.assertTrue(os.path.isdir(sub1_dir), "sub1 should exist as a directory.")
+        self.assertFalse(
+            os.path.islink(sub1_dir), "sub1 should be a real directory."
+        )
+        self.assertTrue(
+            os.path.isdir(sub1_dir), "sub1 should exist as a directory."
+        )
 
         # In "sub1", "another.txt" should be symlinked.
         another_link = os.path.join(sub1_dir, "another.txt")
-        self.assertTrue(os.path.islink(another_link), "another.txt in sub1 should be a symlink.")
+        self.assertTrue(
+            os.path.islink(another_link),
+            "another.txt in sub1 should be a symlink.",
+        )
 
         # "sub1/sub2" should be a real directory.
         sub2_dir = os.path.join(sub1_dir, "sub2")
-        self.assertFalse(os.path.islink(sub2_dir), "sub1/sub2 should be a real directory.")
-        self.assertTrue(os.path.isdir(sub2_dir), "sub1/sub2 should exist as a directory.")
+        self.assertFalse(
+            os.path.islink(sub2_dir), "sub1/sub2 should be a real directory."
+        )
+        self.assertTrue(
+            os.path.isdir(sub2_dir), "sub1/sub2 should exist as a directory."
+        )
 
         # In "sub1/sub2":
         # - "target.txt" should NOT exist (it is the file to be overridden).
@@ -120,7 +151,10 @@ class TestMirrorOverlay(unittest.TestCase):
         # - All other files should be symlinked.
         other_link = os.path.join(sub2_dir, "other.txt")
         sibling_link = os.path.join(sub2_dir, "sibling.txt")
-        self.assertTrue(os.path.islink(other_link), "other.txt should be a symlink in sub1/sub2.")
+        self.assertTrue(
+            os.path.islink(other_link),
+            "other.txt should be a symlink in sub1/sub2.",
+        )
         self.assertTrue(
             os.path.islink(sibling_link),
             "sibling.txt should be a symlink in sub1/sub2.",
@@ -140,12 +174,19 @@ class TestMirrorOverlay(unittest.TestCase):
 
         # Check that "d.txt" in "subdir" is symlinked.
         d_link = os.path.join(self.overlay_dir, "subdir", "d.txt")
-        self.assertTrue(os.path.islink(d_link), "subdir/d.txt should be a symlink.")
+        self.assertTrue(
+            os.path.islink(d_link), "subdir/d.txt should be a symlink."
+        )
         # Check that "sub1/another.txt" is symlinked.
         another_link = os.path.join(self.overlay_dir, "sub1", "another.txt")
-        self.assertTrue(os.path.islink(another_link), "sub1/another.txt should be a symlink.")
+        self.assertTrue(
+            os.path.islink(another_link),
+            "sub1/another.txt should be a symlink.",
+        )
         # Check that "sub1/sub2/other.txt" is still not present.
-        other_target_path = os.path.join(self.overlay_dir, "sub1", "sub2", "other.txt")
+        other_target_path = os.path.join(
+            self.overlay_dir, "sub1", "sub2", "other.txt"
+        )
         self.assertFalse(
             os.path.exists(other_target_path),
             "sub1/sub2/other.txt should not exist in the overlay.",
@@ -170,7 +211,9 @@ class TestMirrorOverlay(unittest.TestCase):
 
         # The "subdir" directory should be symlinked.
         subdir_link = os.path.join(self.overlay_dir, "subdir")
-        self.assertTrue(os.path.islink(subdir_link), "subdir should be a symlink.")
+        self.assertTrue(
+            os.path.islink(subdir_link), "subdir should be a symlink."
+        )
 
         # The "sub1" directory should be symlinked.
         sub1_link = os.path.join(self.overlay_dir, "sub1")
@@ -185,11 +228,18 @@ class TestMirrorOverlay(unittest.TestCase):
         }
 
         # Execute the overlay creation and overwrite.
-        overlay.mirror_overlay_and_overwrite(self.base_dir, self.overlay_dir, file_content_map)
+        overlay.mirror_overlay_and_overwrite(
+            self.base_dir, self.overlay_dir, file_content_map
+        )
 
         # Check that the target file has been overwritten.
-        target_path = os.path.join(self.overlay_dir, "sub1", "sub2", "target.txt")
-        self.assertTrue(os.path.exists(target_path), "target.txt should exist in the overlay.")
+        target_path = os.path.join(
+            self.overlay_dir, "sub1", "sub2", "target.txt"
+        )
+        self.assertTrue(
+            os.path.exists(target_path),
+            "target.txt should exist in the overlay.",
+        )
         with open(target_path, encoding="utf-8") as f:
             content = f.read()
             self.assertEqual(
@@ -200,7 +250,10 @@ class TestMirrorOverlay(unittest.TestCase):
 
         # Check that c.txt has been overwritten.
         c_target_path = os.path.join(self.overlay_dir, "subdir", "c.txt")
-        self.assertTrue(os.path.exists(c_target_path), "subdir/c.txt should exist in the overlay.")
+        self.assertTrue(
+            os.path.exists(c_target_path),
+            "subdir/c.txt should exist in the overlay.",
+        )
         with open(c_target_path, encoding="utf-8") as f:
             content = f.read()
             self.assertEqual(
@@ -217,12 +270,128 @@ class TestMirrorOverlay(unittest.TestCase):
             os.makedirs(base_dir, exist_ok=True)
 
             # Define an invalid relative path
-            file_content_map = {"../invalid_path.txt": "This should raise an error"}
+            file_content_map = {
+                "../invalid_path.txt": "This should raise an error"
+            }
 
             with self.assertRaises(
-                ValueError, msg="Invalid relative path detected: ../invalid_path.txt"
+                ValueError,
+                msg="Invalid relative path detected: ../invalid_path.txt",
             ):
-                overlay.mirror_overlay_and_overwrite(base_dir, overlay_dir, file_content_map)
+                overlay.mirror_overlay_and_overwrite(
+                    base_dir, overlay_dir, file_content_map
+                )
+
+
+class TestCopyWithOverrides(MirrorSetup):
+    # --- helpers ---
+    def _read(self, rel_path):
+        with open(
+            os.path.join(self.overlay_dir, rel_path), "r", encoding="utf-8"
+        ) as f:
+            return f.read()
+
+    def _exists(self, rel_path):
+        return os.path.exists(os.path.join(self.overlay_dir, rel_path))
+
+    # --- tests ---
+
+    def test_full_copy_when_no_overrides(self):
+        code_files = {}
+        overlay.copy_with_overrides(self.base_dir, self.overlay_dir, code_files)
+
+        # All files from base should exist with identical content
+        self.assertTrue(self._exists("a.txt"))
+        self.assertTrue(self._exists("b.txt"))
+        self.assertTrue(self._exists("subdir/c.txt"))
+        self.assertTrue(self._exists("subdir/d.txt"))
+        self.assertTrue(self._exists("sub1/another.txt"))
+        self.assertTrue(self._exists("sub1/sub2/other.txt"))
+        self.assertTrue(self._exists("sub1/sub2/sibling.txt"))
+        self.assertTrue(self._exists("sub1/sub2/target.txt"))
+
+        self.assertEqual(self._read("a.txt"), "Content of a.txt")
+        self.assertEqual(self._read("subdir/c.txt"), "Content of c.txt")
+        self.assertEqual(
+            self._read("sub1/sub2/target.txt"), "Original target content"
+        )
+
+    def test_overrides_are_applied_and_others_preserved(self):
+        code_files = {
+            "a.txt": "OVERRIDE A",
+            "subdir/c.txt": "OVERRIDE C",
+            "sub1/sub2/target.txt": "NEW TARGET CONTENT",
+        }
+        overlay.copy_with_overrides(self.base_dir, self.overlay_dir, code_files)
+
+        # Overridden files should have new content
+        self.assertEqual(self._read("a.txt"), "OVERRIDE A")
+        self.assertEqual(self._read("subdir/c.txt"), "OVERRIDE C")
+        self.assertEqual(
+            self._read("sub1/sub2/target.txt"), "NEW TARGET CONTENT"
+        )
+
+        # Non-overridden files should be copied verbatim
+        self.assertEqual(self._read("b.txt"), "Content of b.txt")
+        self.assertEqual(self._read("subdir/d.txt"), "Content of d.txt")
+        self.assertEqual(
+            self._read("sub1/another.txt"), "Content of another.txt"
+        )
+        self.assertEqual(
+            self._read("sub1/sub2/other.txt"), "Content of other.txt"
+        )
+        self.assertEqual(
+            self._read("sub1/sub2/sibling.txt"), "Content of sibling.txt"
+        )
+
+    def test_overrides_can_create_brand_new_files(self):
+        # Include a file that doesn't exist in source_dir
+        code_files = {
+            "newdir/newfile.txt": "BRAND NEW",
+            "sub1/sub2/target.txt": "Replaced target",
+        }
+        overlay.copy_with_overrides(self.base_dir, self.overlay_dir, code_files)
+
+        # New file is created with content
+        self.assertTrue(self._exists("newdir/newfile.txt"))
+        self.assertEqual(self._read("newdir/newfile.txt"), "BRAND NEW")
+
+        # Existing override applied
+        self.assertEqual(self._read("sub1/sub2/target.txt"), "Replaced target")
+
+        # A random neighbor still copied
+        self.assertEqual(
+            self._read("sub1/sub2/other.txt"), "Content of other.txt"
+        )
+
+    def test_idempotency_running_twice_is_stable(self):
+        code_files = {
+            "a.txt": "OVERRIDE A",
+            "sub1/sub2/target.txt": "NEW TARGET",
+        }
+        overlay.copy_with_overrides(self.base_dir, self.overlay_dir, code_files)
+        # Run again; should not change results
+        overlay.copy_with_overrides(self.base_dir, self.overlay_dir, code_files)
+
+        self.assertEqual(self._read("a.txt"), "OVERRIDE A")
+        self.assertEqual(self._read("sub1/sub2/target.txt"), "NEW TARGET")
+        # Sanity check another file
+        self.assertEqual(self._read("b.txt"), "Content of b.txt")
+
+    def test_only_exact_keys_are_skipped_not_prefix_matches(self):
+        # Ensure we don't accidentally skip files that merely share a directory prefix
+        code_files = {"sub1/sub2/target.txt": "O1"}
+        overlay.copy_with_overrides(self.base_dir, self.overlay_dir, code_files)
+
+        # Only the exact key is overridden
+        self.assertEqual(self._read("sub1/sub2/target.txt"), "O1")
+        # Siblings should still be copied
+        self.assertEqual(
+            self._read("sub1/sub2/other.txt"), "Content of other.txt"
+        )
+        self.assertEqual(
+            self._read("sub1/sub2/sibling.txt"), "Content of sibling.txt"
+        )
 
 
 if __name__ == "__main__":
